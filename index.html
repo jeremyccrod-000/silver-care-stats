@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>銀髮產業 SDK ＋ RWD 展示平台</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="./silver-care-sdk.js"></script>
+  <style>
+    :root { --base-font-size: 16px; }
+    html { font-size: var(--base-font-size); scroll-behavior: smooth; }
+    html.large-text { --base-font-size: 20px; }
+    body { margin: 0; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .btn { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+    .table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #115e59; color: #fff; }
+    pre { margin: 0; padding: 14px; border-radius: 12px; background: #0f172a; color: #e2e8f0; overflow-x: auto; font-size: .85rem; }
+    body.high-contrast { background: #0f172a !important; color: #f8fafc !important; }
+    body.high-contrast .card { background: #1e293b !important; border-color: #38bdf8 !important; color: #f8fafc !important; }
+    body.high-contrast select { background: #0f172a !important; color: #f8fafc !important; border-color: #38bdf8 !important; }
+  </style>
+</head>
+<body>
+  <header style="position:sticky;top:0;z-index:50;background:#115e59;color:#fff;">
+    <div class="wrap" style="padding-top:12px;padding-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+      <div>
+        <h1 style="margin:0;font-size:1.25rem;font-weight:800;">🧩 SilverCare SDK ＋ RWD 統計平台</h1>
+        <div id="sdkMeta" style="font-size:.8rem;color:#ccfbf1;">初始化 SDK 中...</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button id="btnFont" class="btn" style="background:#fbbf24;color:#0f172a;" onclick="toggleFont()">🔍 放大字體：關</button>
+        <button class="btn" style="background:#0f766e;color:#fff;border:1px solid #5eead4;" onclick="toggleContrast()">🌓 高對比</button>
+        <button class="btn" style="background:#e0f2fe;color:#0369a1;" onclick="reloadSDK()">🔄 同步資料</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-top:24px;padding-bottom:32px;display:flex;flex-direction:column;gap:24px;">
+    <section class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.15rem;font-weight:800;">⚖️ 雙國比對（呼叫 SDK.compare）</h2>
+        <button class="btn" style="background:#e2e8f0;color:#0f172a;" onclick="randomPair()">🎲 隨機配對</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <select id="countryA" onchange="renderCompare()" style="padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;"></select>
+        <select id="countryB" onchange="renderCompare()" style="padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;"></select>
+      </div>
+      <div id="compareSummary" style="padding:12px;border-radius:12px;background:#fef3c7;color:#0f172a;margin-bottom:12px;"></div>
+      <div id="compareCards" class="grid-2"></div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.15rem;font-weight:800;">📊 圖表與總表（呼叫 SDK.listCountries / toCSV）</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <select id="sortBy" onchange="renderAll()" style="padding:8px 12px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;">
+            <option value="elderlyPct">高齡佔比高→低</option>
+            <option value="nursesPer1k">護理師數高→低</option>
+            <option value="ltcWorkersPer100">照服員比高→低</option>
+          </select>
+          <button class="btn" style="background:#059669;color:#fff;" onclick="downloadCSV()">📥 匯出 CSV</button>
+        </div>
+      </div>
+      <div style="position:relative;height:320px;margin-bottom:16px;"><canvas id="chartCanvas"></canvas></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>國家</th><th>65+ 佔比</th><th>護理師/千人</th><th>照服員/百長者</th><th>長照佔 GDP</th><th>財源制度</th></tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 8px;font-size:1.15rem;font-weight:800;">🛠️ 外部系統整合範例（SDK 呼叫輸出）</h2>
+      <pre id="sdkOutput"></pre>
+    </section>
+  </main>
+
+  <script>
+    const sdk = new SilverCareSDK({ dataUrl: "./data.json" });
+    let chartInstance = null;
+
+    function toggleFont() {
+      const on = !document.documentElement.classList.contains("large-text");
+      document.documentElement.classList.toggle("large-text", on);
+      localStorage.setItem("silver_font", on ? "1" : "0");
+      document.getElementById("btnFont").textContent = on ? "🔍 放大字體：開" : "🔍 放大字體：關";
+    }
+    function toggleContrast() {
+      const on = !document.body.classList.contains("high-contrast");
+      document.body.classList.toggle("high-contrast", on);
+      localStorage.setItem("silver_contrast", on ? "1" : "0");
+    }
+    function fillSelects() {
+      const opts = sdk.listCountries("elderlyPct", true).map((d) => `<option value="${d.code}">${d.name}</option>`).join("");
+      const a = document.getElementById("countryA"), b = document.getElementById("countryB");
+      const prevA = a.value || "TW", prevB = b.value || "JP";
+      a.innerHTML = opts; b.innerHTML = opts;
+      a.value = prevA; b.value = prevB;
+    }
+    function randomPair() {
+      const list = sdk.listCountries("elderlyPct", true);
+      const i = Math.floor(Math.random() * list.length);
+      const j = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+      document.getElementById("countryA").value = list[i].code;
+      document.getElementById("countryB").value = list[j].code;
+      renderCompare();
+    }
+    function renderCompare() {
+      const res = sdk.compare(document.getElementById("countryA").value, document.getElementById("countryB").value);
+      if (!res) return;
+      document.getElementById("compareSummary").innerHTML = `<strong>白話結論：</strong>${res.summary}`;
+      document.getElementById("compareCards").innerHTML = [res.a, res.b].map((d, idx) => `
+        <div style="border:2px solid ${idx===0?'#0f766e':'#d97706'};border-radius:12px;padding:14px;">
+          <div style="font-size:1.1rem;font-weight:800;margin-bottom:6px;">${d.name}（${d.asOf || "2025"}）</div>
+          <div>65+ 佔比：<strong>${d.elderlyPct}%</strong>｜護理師/千人：<strong>${d.nursesPer1k}</strong></div>
+          <div style="margin-top:6px;font-size:.9rem;color:#475569;">${d.note}</div>
+        </div>
+      `).join("");
+      document.getElementById("sdkOutput").textContent = JSON.stringify({ meta: sdk.getMeta(), comparisonSummary: res.summary }, null, 2);
+    }
+    function renderAll() {
+      const key = document.getElementById("sortBy").value;
+      const rows = sdk.listCountries(key, true);
+      document.getElementById("tableBody").innerHTML = rows.map((d) => `
+        <tr><td><strong>${d.name}</strong></td><td>${d.elderlyPct}%</td><td>${d.nursesPer1k}</td><td>${d.ltcWorkersPer100}</td><td>${d.ltcGdpPct}%</td><td>${d.fund}</td></tr>
+      `).join("");
+      if (typeof Chart !== "undefined") {
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(document.getElementById("chartCanvas"), {
+          type: "bar",
+          data: {
+            labels: rows.map((d) => d.name),
+            datasets: [{ label: "每千人口執業護理師", data: rows.map((d) => d.nursesPer1k), backgroundColor: "#0f766e", borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        });
+      }
+    }
+    function downloadCSV() {
+      const csv = sdk.toCSV(document.getElementById("sortBy").value);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "silver-care-sdk-export.csv";
+      a.click();
+    }
+    async function reloadSDK() {
+      const meta = await sdk.load(true);
+      document.getElementById("sdkMeta").textContent = `SDK v${meta.version}・來源：${meta.mode}・基準日：${meta.lastUpdated}`;
+      fillSelects(); renderCompare(); renderAll();
+    }
+    window.addEventListener("DOMContentLoaded", async () => {
+      if (localStorage.getItem("silver_font") === "1") {
+        document.documentElement.classList.add("large-text");
+        document.getElementById("btnFont").textContent = "🔍 放大字體：開";
+      }
+      if (localStorage.getItem("silver_contrast") === "1") document.body.classList.add("high-contrast");
+      await reloadSDK();
+    });
+  </script>
+</body>
+</html>
