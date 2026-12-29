@@ -1,0 +1,53 @@
+name: Monthly Silver Care Stats Sync
+
+on:
+  schedule:
+    - cron: "0 1 1 * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update data.json
+        env:
+          STATS_SOURCE_URL: ${{ secrets.STATS_SOURCE_URL }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+          from datetime import datetime, timezone
+
+          path = "data.json"
+          now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+          if os.path.exists(path):
+              with open(path, "r", encoding="utf-8") as f:
+                  data = json.load(f)
+          else:
+              data = {"lastUpdated": now_str, "sourceNote": "OECD / WHO / 衛福部年度彙整", "countries": []}
+
+          url = os.environ.get("STATS_SOURCE_URL", "").strip()
+          if url:
+              try:
+                  with urllib.request.urlopen(url, timeout=20) as resp:
+                      fetched = json.loads(resp.read().decode("utf-8"))
+                  if isinstance(fetched, dict) and isinstance(fetched.get("countries"), list) and fetched["countries"]:
+                      data = fetched
+              except Exception as e:
+                  print(f"Fetch failed, keeping existing data.json: {e}")
+
+          data["lastUpdated"] = now_str
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          EOF
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git diff --staged --quiet || (git commit -m "chore: monthly silver care stats sync" && git push)
