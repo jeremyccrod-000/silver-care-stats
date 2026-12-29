@@ -1,12 +1,72 @@
 {
-  "lastUpdated": "2026-12-30",
+  "lastUpdated": "2026-12-29",
   "sourceNote": "OECD Health Statistics、WHO GHO、台灣衛福部統計處公開年度彙整",
   "countries": [
-    { "code": "TW", "name": "🇹🇼 台灣", "elderlyPct": 20.8, "nursesPer1k": 8.3, "ltcWorkersPer100": 3.1, "ltcGdpPct": 0.55, "fund": "稅收制（長照基金）", "asOf": "2025–2026", "note": "居家與日照普及快，自負額低，需持續補強重症與機構人力。" },
-    { "code": "JP", "name": "🇯🇵 日本", "elderlyPct": 29.3, "nursesPer1k": 12.1, "ltcWorkersPer100": 5.8, "ltcGdpPct": 2.1, "fund": "介護保險制", "asOf": "2025 年度", "note": "制度成熟、輔具與科技導入早，依所得自負 10%～30%。" },
-    { "code": "KR", "name": "🇰🇷 韓國", "elderlyPct": 20.3, "nursesPer1k": 9.1, "ltcWorkersPer100": 4.5, "ltcGdpPct": 1.2, "fund": "長期療養保險制", "asOf": "2025 年度", "note": "高齡化速度極快，近年強化照服員薪資與機構評鑑。" },
-    { "code": "DE", "name": "🇩🇪 德國", "elderlyPct": 22.8, "nursesPer1k": 12.0, "ltcWorkersPer100": 5.2, "ltcGdpPct": 2.3, "fund": "長期照護保險制", "asOf": "2025 年度", "note": "現金給付與實物服務雙軌，家屬彈性高。" },
-    { "code": "SE", "name": "🇸🇪 瑞典", "elderlyPct": 20.6, "nursesPer1k": 10.8, "ltcWorkersPer100": 12.4, "ltcGdpPct": 3.4, "fund": "高稅收公共福利制", "asOf": "2025 年度", "note": "在地老化與人力配置密度高，地方政府主責。" },
-    { "code": "US", "name": "🇺🇸 美國", "elderlyPct": 18.0, "nursesPer1k": 12.0, "ltcWorkersPer100": 4.9, "ltcGdpPct": 1.3, "fund": "商業保險＋Medicaid", "asOf": "2025 年度", "note": "薪資與專業分工高，但一般家庭自費負擔重。" }
+    {
+      "code": "TW",
+      "name": "🇹🇼 台灣",
+      "elderlyPct": 20.8,
+      "nursesPer1k": 8.3,
+      "ltcWorkersPer100": 3.1,
+      "ltcGdpPct": 0.55,
+      "fund": "稅收制（長照基金）",
+      "asOf": "2025–2026",
+      "note": "居家與日照普及快，自負額低，需持續補強重症與機構人力。"
+    },
+    {
+      "code": "JP",
+      "name": "🇯🇵 日本",
+      "elderlyPct": 29.3,
+      "nursesPer1k": 12.1,
+      "ltcWorkersPer100": 5.8,
+      "ltcGdpPct": 2.1,
+      "fund": "介護保險制",
+      "asOf": "2025 年度",
+      "note": "制度成熟、輔具與科技導入早，依所得自負 10%～30%。"
+    },
+    {
+      "code": "KR",
+      "name": "🇰🇷 韓國",
+      "elderlyPct": 20.3,
+      "nursesPer1k": 9.1,
+      "ltcWorkersPer100": 4.5,
+      "ltcGdpPct": 1.2,
+      "fund": "長期療養保險制",
+      "asOf": "2025 年度",
+      "note": "高齡化速度極快，近年強化照服員薪資與機構評鑑。"
+    },
+    {
+      "code": "DE",
+      "name": "🇩🇪 德國",
+      "elderlyPct": 22.8,
+      "nursesPer1k": 12.0,
+      "ltcWorkersPer100": 5.2,
+      "ltcGdpPct": 2.3,
+      "fund": "長期照護保險制",
+      "asOf": "2025 年度",
+      "note": "現金給付與實物服務雙軌，家屬彈性高。"
+    },
+    {
+      "code": "SE",
+      "name": "🇸🇪 瑞典",
+      "elderlyPct": 20.6,
+      "nursesPer1k": 10.8,
+      "ltcWorkersPer100": 12.4,
+      "ltcGdpPct": 3.4,
+      "fund": "高稅收公共福利制",
+      "asOf": "2025 年度",
+      "note": "在地老化與人力配置密度高，地方政府主責。"
+    },
+    {
+      "code": "US",
+      "name": "🇺🇸 美國",
+      "elderlyPct": 18.0,
+      "nursesPer1k": 12.0,
+      "ltcWorkersPer100": 4.9,
+      "ltcGdpPct": 1.3,
+      "fund": "商業保險＋Medicaid",
+      "asOf": "2025 年度",
+      "note": "薪資與專業分工高，但一般家庭自費負擔重。"
+    }
   ]
 }
