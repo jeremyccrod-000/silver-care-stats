@@ -3,249 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>銀髮產業與跨國長照護理統計平台 | RWD Web App</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>銀髮產業 SDK ＋ RWD 展示平台</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="./silver-care-sdk.js"></script>
   <style>
     :root { --base-font-size: 16px; }
     html { font-size: var(--base-font-size); scroll-behavior: smooth; }
     html.large-text { --base-font-size: 20px; }
     body { margin: 0; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
-    .container-wrap { max-width: 1152px; margin: 0 auto; padding: 0 16px; }
-    .card-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .btn { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
     .table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
     th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
     th { background: #115e59; color: #fff; }
+    pre { margin: 0; padding: 14px; border-radius: 12px; background: #0f172a; color: #e2e8f0; overflow-x: auto; font-size: .85rem; }
     body.high-contrast { background: #0f172a !important; color: #f8fafc !important; }
-    body.high-contrast .card-box { background: #1e293b !important; border-color: #38bdf8 !important; color: #f8fafc !important; }
-    body.high-contrast .sub-text { color: #cbd5e1 !important; }
+    body.high-contrast .card { background: #1e293b !important; border-color: #38bdf8 !important; color: #f8fafc !important; }
     body.high-contrast select { background: #0f172a !important; color: #f8fafc !important; border-color: #38bdf8 !important; }
   </style>
 </head>
 <body>
-  <header style="position:sticky;top:0;z-index:50;background:#115e59;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);">
-    <div class="container-wrap" style="padding-top:12px;padding-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+  <header style="position:sticky;top:0;z-index:50;background:#115e59;color:#fff;">
+    <div class="wrap" style="padding-top:12px;padding-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
       <div>
-        <h1 style="margin:0;font-size:1.25rem;font-weight:800;">🏥 跨國長照與護理統計觀察站</h1>
-        <div id="statusLine" style="font-size:.8rem;color:#ccfbf1;">載入資料狀態中...</div>
+        <h1 style="margin:0;font-size:1.25rem;font-weight:800;">🧩 SilverCare SDK ＋ RWD 統計平台</h1>
+        <div id="sdkMeta" style="font-size:.8rem;color:#ccfbf1;">初始化 SDK 中...</div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button id="btnFont" class="btn" style="background:#fbbf24;color:#0f172a;" onclick="toggleFont()">🔍 放大字體：關</button>
-        <button class="btn" style="background:#0f766e;color:#fff;border:1px solid #5eead4;" onclick="toggleContrast()">🌓 高對比護眼</button>
-        <button class="btn" style="background:#e0f2fe;color:#0369a1;" onclick="loadLatestData(true)">🔄 檢查最新數據</button>
-        <button class="btn" style="background:#f8fafc;color:#0f172a;" onclick="copySummary()">📋 複製摘要</button>
+        <button class="btn" style="background:#0f766e;color:#fff;border:1px solid #5eead4;" onclick="toggleContrast()">🌓 高對比</button>
+        <button class="btn" style="background:#e0f2fe;color:#0369a1;" onclick="reloadSDK()">🔄 同步資料</button>
       </div>
     </div>
   </header>
 
-  <main class="container-wrap" style="padding-top:24px;padding-bottom:32px;display:flex;flex-direction:column;gap:24px;">
-    <section>
-      <div class="grid-4">
-        <div class="card-box"><div class="sub-text" style="font-size:.875rem;color:#475569;">🇹🇼 台灣 65+ 佔比</div><div style="font-size:2rem;font-weight:800;color:#0f766e;margin:6px 0;">20.8%</div><div class="sub-text" style="font-size:.8rem;color:#475569;">超高齡社會，日照與居家需求攀升。</div></div>
-        <div class="card-box"><div class="sub-text" style="font-size:.875rem;color:#475569;">🇯🇵 日本 65+ 佔比</div><div style="font-size:2rem;font-weight:800;color:#e11d48;margin:6px 0;">29.3%</div><div class="sub-text" style="font-size:.8rem;color:#475569;">介護保險制度成熟，輔具導入早。</div></div>
-        <div class="card-box"><div class="sub-text" style="font-size:.875rem;color:#475569;">👩‍⚕️ 台灣每千人護理師</div><div style="font-size:2rem;font-weight:800;color:#0369a1;margin:6px 0;">8.3 人</div><div class="sub-text" style="font-size:.8rem;color:#475569;">對標 OECD 執業口徑，留任為核心。</div></div>
-        <div class="card-box"><div class="sub-text" style="font-size:.875rem;color:#475569;">🤝 台灣照服員規模</div><div style="font-size:2rem;font-weight:800;color:#d97706;margin:6px 0;">約 10.2 萬</div><div class="sub-text" style="font-size:.8rem;color:#475569;">社區式與居家式服務持續擴充。</div></div>
-      </div>
-    </section>
-
-    <section class="card-box">
+  <main class="wrap" style="padding-top:24px;padding-bottom:32px;display:flex;flex-direction:column;gap:24px;">
+    <section class="card">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-        <h2 style="margin:0;font-size:1.2rem;font-weight:800;">⚖️ 雙國快速對照</h2>
+        <h2 style="margin:0;font-size:1.15rem;font-weight:800;">⚖️ 雙國比對（呼叫 SDK.compare）</h2>
         <button class="btn" style="background:#e2e8f0;color:#0f172a;" onclick="randomPair()">🎲 隨機配對</button>
       </div>
-      <div class="grid-2" style="margin-bottom:14px;">
-        <select id="countryA" onchange="updateCompare()" style="padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;"></select>
-        <select id="countryB" onchange="updateCompare()" style="padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;"></select>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <select id="countryA" onchange="renderCompare()" style="padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;"></select>
+        <select id="countryB" onchange="renderCompare()" style="padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;"></select>
       </div>
-      <div id="compareSummary" style="padding:14px;border-radius:12px;background:#fef3c7;color:#0f172a;margin-bottom:14px;"></div>
+      <div id="compareSummary" style="padding:12px;border-radius:12px;background:#fef3c7;color:#0f172a;margin-bottom:12px;"></div>
       <div id="compareCards" class="grid-2"></div>
     </section>
 
-    <section class="card-box">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
-        <h2 style="margin:0;font-size:1.2rem;font-weight:800;">📊 互動統計圖表</h2>
+    <section class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.15rem;font-weight:800;">📊 圖表與總表（呼叫 SDK.listCountries / toCSV）</h2>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button id="tabNursing" class="btn" style="background:#0f766e;color:#fff;" onclick="setMode('nursing')">護理人力比</button>
-          <button id="tabLtc" class="btn" style="background:#e2e8f0;color:#0f172a;" onclick="setMode('ltc')">長照與高齡</button>
           <select id="sortBy" onchange="renderAll()" style="padding:8px 12px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;">
-            <option value="elderlyPct">排序：高齡佔比高→低</option>
-            <option value="nursesPer1k">排序：護理師數高→低</option>
-            <option value="ltcWorkersPer100">排序：照服員比高→低</option>
+            <option value="elderlyPct">高齡佔比高→低</option>
+            <option value="nursesPer1k">護理師數高→低</option>
+            <option value="ltcWorkersPer100">照服員比高→低</option>
           </select>
+          <button class="btn" style="background:#059669;color:#fff;" onclick="downloadCSV()">📥 匯出 CSV</button>
         </div>
       </div>
-      <div id="chartFallback" style="display:none;padding:12px;border-radius:10px;background:#fee2e2;color:#991b1b;margin-bottom:12px;">
-        目前無法載入 Chart.js CDN，下方總表與雙國對照仍可正常使用。
-      </div>
-      <div style="position:relative;height:340px;"><canvas id="mainChart"></canvas></div>
-    </section>
-
-    <section class="card-box">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-        <h2 style="margin:0;font-size:1.2rem;font-weight:800;">📋 跨國總表與匯出</h2>
-        <button class="btn" style="background:#059669;color:#fff;" onclick="exportCSV()">📥 下載 CSV</button>
-      </div>
+      <div style="position:relative;height:320px;margin-bottom:16px;"><canvas id="chartCanvas"></canvas></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>國家</th><th>65+ 佔比</th><th>護理師/千人</th><th>照服員/百長者</th><th>長照佔 GDP</th><th>財源制度</th><th>統計基準</th></tr></thead>
+          <thead><tr><th>國家</th><th>65+ 佔比</th><th>護理師/千人</th><th>照服員/百長者</th><th>長照佔 GDP</th><th>財源制度</th></tr></thead>
           <tbody id="tableBody"></tbody>
         </table>
       </div>
-      <p class="sub-text" style="margin:12px 0 0;font-size:.85rem;color:#475569;">
-        ⚠️ 指標口徑與更新週期說明：跨國指標以年報為主（OECD Health Statistics / WHO GHO），台灣衛福部部分服務量能為月報／季報。本系統採「外部JSON檔＋內建離線快取」架構，避免每次操作重複請求外部伺服器造成延遲。
-      </p>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 8px;font-size:1.15rem;font-weight:800;">🛠️ 外部系統整合範例（SDK 呼叫輸出）</h2>
+      <pre id="sdkOutput"></pre>
     </section>
   </main>
 
-  <footer style="background:#0f172a;color:#cbd5e1;padding:24px 16px;font-size:.85rem;">
-    <div class="container-wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;">
-      <div><strong>手機當 App 用：</strong>iPhone Safari 點「分享 → 加入主畫面」；Android Chrome 點「⋮ → 加到主畫面」。</div>
-      <div>架構：RWD Web + 靜態 JSON 快取同步</div>
-    </div>
-  </footer>
-
   <script>
-    // 內建備援資料庫（當本機直接雙擊開啟或 data.json 無法讀取時自動啟用）
-    const FALLBACK_DATA = [
-      { code:"TW", name:"🇹🇼 台灣", elderlyPct:20.8, nursesPer1k:8.3, ltcWorkersPer100:3.1, ltcGdpPct:0.55, fund:"稅收制（長照基金）", asOf:"2025–2026", note:"居家與日照普及快，自負額低，需持續補強重症與機構人力。" },
-      { code:"JP", name:"🇯🇵 日本", elderlyPct:29.3, nursesPer1k:12.1, ltcWorkersPer100:5.8, ltcGdpPct:2.1, fund:"介護保險制", asOf:"2025 年度", note:"制度成熟、輔具與科技導入早，依所得自負 10%～30%。" },
-      { code:"KR", name:"🇰🇷 韓國", elderlyPct:20.3, nursesPer1k:9.1, ltcWorkersPer100:4.5, ltcGdpPct:1.2, fund:"長期療養保險制", asOf:"2025 年度", note:"高齡化速度極快，近年強化照服員薪資與機構評鑑。" },
-      { code:"DE", name:"🇩🇪 德國", elderlyPct:22.8, nursesPer1k:12.0, ltcWorkersPer100:5.2, ltcGdpPct:2.3, fund:"長期照護保險制", asOf:"2025 年度", note:"現金給付與實物服務雙軌，家屬彈性高。" },
-      { code:"SE", name:"🇸🇪 瑞典", elderlyPct:20.6, nursesPer1k:10.8, ltcWorkersPer100:12.4, ltcGdpPct:3.4, fund:"高稅收公共福利制", asOf:"2025 年度", note:"在地老化與人力配置密度高，地方政府主責。" },
-      { code:"US", name:"🇺🇸 美國", elderlyPct:18.0, nursesPer1k:12.0, ltcWorkersPer100:4.9, ltcGdpPct:1.3, fund:"商業保險＋Medicaid", asOf:"2025 年度", note:"薪資與專業分工高，但一般家庭自費負擔重。" }
-    ];
-    let DATA = [...FALLBACK_DATA], mode = "nursing", chart = null;
-
-    // 讀取同資料夾 data.json（加時間戳避開舊快取）
-    async function loadLatestData(isManual = false) {
-      const statusEl = document.getElementById("statusLine");
-      try {
-        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const json = await res.json();
-        if (Array.isArray(json.countries) && json.countries.length > 0) {
-          DATA = json.countries;
-          statusEl.textContent = `銀髮產業 RWD 平台・資料基準日：${json.lastUpdated || "2026-12-29"}（已同步最新 JSON）`;
-          refreshUIWithData();
-          if (isManual) alert("已成功同步最新統計資料（基準日：" + (json.lastUpdated || "最新") + "）！");
-        }
-      } catch (e) {
-        DATA = [...FALLBACK_DATA];
-        statusEl.textContent = "銀髮產業 RWD 平台・資料基準日：2026-12-29（離線備援模式）";
-        refreshUIWithData();
-        if (isManual) alert("目前已載入內建最新備援數據（部署至 GitHub Pages 後即可直接同步 data.json）。");
-      }
-    }
-
-    function refreshUIWithData() {
-      const prevA = document.getElementById("countryA").value || "TW";
-      const prevB = document.getElementById("countryB").value || "JP";
-      const opts = DATA.map(d => `<option value="${d.code}">${d.name}</option>`).join("");
-      const a = document.getElementById("countryA"), b = document.getElementById("countryB");
-      a.innerHTML = opts; b.innerHTML = opts;
-      a.value = DATA.some(d => d.code === prevA) ? prevA : DATA[0].code;
-      b.value = DATA.some(d => d.code === prevB) ? prevB : (DATA[1] || DATA[0]).code;
-      updateCompare();
-      renderAll();
-    }
+    const sdk = new SilverCareSDK({ dataUrl: "./data.json" });
+    let chartInstance = null;
 
     function toggleFont() {
       const on = !document.documentElement.classList.contains("large-text");
       document.documentElement.classList.toggle("large-text", on);
       localStorage.setItem("silver_font", on ? "1" : "0");
-      syncPrefsUI();
+      document.getElementById("btnFont").textContent = on ? "🔍 放大字體：開" : "🔍 放大字體：關";
     }
     function toggleContrast() {
       const on = !document.body.classList.contains("high-contrast");
       document.body.classList.toggle("high-contrast", on);
       localStorage.setItem("silver_contrast", on ? "1" : "0");
     }
-    function syncPrefsUI() {
-      const on = document.documentElement.classList.contains("large-text");
-      document.getElementById("btnFont").textContent = on ? "🔍 放大字體：開" : "🔍 放大字體：關";
-    }
-    function setMode(m) {
-      mode = m;
-      document.getElementById("tabNursing").style.background = m === "nursing" ? "#0f766e" : "#e2e8f0";
-      document.getElementById("tabNursing").style.color = m === "nursing" ? "#fff" : "#0f172a";
-      document.getElementById("tabLtc").style.background = m === "ltc" ? "#0f766e" : "#e2e8f0";
-      document.getElementById("tabLtc").style.color = m === "ltc" ? "#fff" : "#0f172a";
-      renderChart();
+    function fillSelects() {
+      const opts = sdk.listCountries("elderlyPct", true).map((d) => `<option value="${d.code}">${d.name}</option>`).join("");
+      const a = document.getElementById("countryA"), b = document.getElementById("countryB");
+      const prevA = a.value || "TW", prevB = b.value || "JP";
+      a.innerHTML = opts; b.innerHTML = opts;
+      a.value = prevA; b.value = prevB;
     }
     function randomPair() {
-      const i = Math.floor(Math.random() * DATA.length);
-      let j = Math.floor(Math.random() * DATA.length);
-      if (i === j) j = (i + 1) % DATA.length;
-      document.getElementById("countryA").value = DATA[i].code;
-      document.getElementById("countryB").value = DATA[j].code;
-      updateCompare();
+      const list = sdk.listCountries("elderlyPct", true);
+      const i = Math.floor(Math.random() * list.length);
+      const j = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+      document.getElementById("countryA").value = list[i].code;
+      document.getElementById("countryB").value = list[j].code;
+      renderCompare();
     }
-    function updateCompare() {
-      const a = DATA.find(d => d.code === document.getElementById("countryA").value) || DATA[0];
-      const b = DATA.find(d => d.code === document.getElementById("countryB").value) || DATA[1];
-      const sum = document.getElementById("compareSummary");
-      if (a.code === b.code) {
-        sum.innerHTML = `<strong>提示：</strong>兩側皆為 ${a.name}（65+ ${a.elderlyPct}%、護理師 ${a.nursesPer1k}/千人、財源 ${a.fund}）。按「隨機配對」可快速換國。`;
-      } else {
-        const diff = (a.nursesPer1k - b.nursesPer1k).toFixed(1);
-        sum.innerHTML = `<strong>白話結論：</strong>${a.name} 每千人護理師比 ${b.name} ${diff >= 0 ? "多" : "少"} <strong>${Math.abs(diff)} 人</strong>；財源分別為「${a.fund}」與「${b.fund}」。`;
-      }
-      document.getElementById("compareCards").innerHTML = [a, b].map((d, idx) => `
+    function renderCompare() {
+      const res = sdk.compare(document.getElementById("countryA").value, document.getElementById("countryB").value);
+      if (!res) return;
+      document.getElementById("compareSummary").innerHTML = `<strong>白話結論：</strong>${res.summary}`;
+      document.getElementById("compareCards").innerHTML = [res.a, res.b].map((d, idx) => `
         <div style="border:2px solid ${idx===0?'#0f766e':'#d97706'};border-radius:12px;padding:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span style="font-size:1.15rem;font-weight:800;">${d.name}</span>
-            <span style="font-size:.75rem;padding:2px 8px;border-radius:999px;background:#e2e8f0;color:#334155;">${d.asOf || "2025"}</span>
-          </div>
-          <div>65+ 佔比：<strong>${d.elderlyPct}%</strong></div>
-          <div>護理師／千人：<strong>${d.nursesPer1k}</strong></div>
-          <div>照服員／百長者：<strong>${d.ltcWorkersPer100}</strong></div>
-          <div class="sub-text" style="margin-top:8px;font-size:.88rem;color:#475569;">${d.note}</div>
+          <div style="font-size:1.1rem;font-weight:800;margin-bottom:6px;">${d.name}（${d.asOf || "2025"}）</div>
+          <div>65+ 佔比：<strong>${d.elderlyPct}%</strong>｜護理師/千人：<strong>${d.nursesPer1k}</strong></div>
+          <div style="margin-top:6px;font-size:.9rem;color:#475569;">${d.note}</div>
         </div>
       `).join("");
+      document.getElementById("sdkOutput").textContent = JSON.stringify({ meta: sdk.getMeta(), comparisonSummary: res.summary }, null, 2);
     }
-    function sortedData() {
+    function renderAll() {
       const key = document.getElementById("sortBy").value;
-      return [...DATA].sort((x, y) => y[key] - x[key]);
-    }
-    function renderTable() {
-      document.getElementById("tableBody").innerHTML = sortedData().map(d => `
-        <tr><td><strong>${d.name}</strong></td><td>${d.elderlyPct}%</td><td>${d.nursesPer1k}</td><td>${d.ltcWorkersPer100}</td><td>${d.ltcGdpPct}%</td><td>${d.fund}</td><td>${d.asOf || "2025"}</td></tr>
+      const rows = sdk.listCountries(key, true);
+      document.getElementById("tableBody").innerHTML = rows.map((d) => `
+        <tr><td><strong>${d.name}</strong></td><td>${d.elderlyPct}%</td><td>${d.nursesPer1k}</td><td>${d.ltcWorkersPer100}</td><td>${d.ltcGdpPct}%</td><td>${d.fund}</td></tr>
       `).join("");
+      if (typeof Chart !== "undefined") {
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(document.getElementById("chartCanvas"), {
+          type: "bar",
+          data: {
+            labels: rows.map((d) => d.name),
+            datasets: [{ label: "每千人口執業護理師", data: rows.map((d) => d.nursesPer1k), backgroundColor: "#0f766e", borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        });
+      }
     }
-    function renderChart() {
-      if (typeof Chart === "undefined") { document.getElementById("chartFallback").style.display = "block"; return; }
-      const list = sortedData();
-      if (chart) chart.destroy();
-      const datasets = mode === "nursing"
-        ? [{ label:"每千人口執業護理師", data:list.map(d=>d.nursesPer1k), backgroundColor:"#0f766e", borderRadius:6 }]
-        : [
-            { label:"65+ 佔比 (%)", data:list.map(d=>d.elderlyPct), backgroundColor:"#e11d48", borderRadius:6 },
-            { label:"照服員／百長者", data:list.map(d=>d.ltcWorkersPer100), backgroundColor:"#d97706", borderRadius:6 }
-          ];
-      chart = new Chart(document.getElementById("mainChart"), {
-        type:"bar", data:{ labels:list.map(d=>d.name), datasets },
-        options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ beginAtZero:true } } }
-      });
+    function downloadCSV() {
+      const csv = sdk.toCSV(document.getElementById("sortBy").value);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "silver-care-sdk-export.csv";
+      a.click();
     }
-    function exportCSV() {
-      const rows = [["國家","65+佔比","護理師/千人","照服員/百長者","長照佔GDP","財源","統計基準"], ...sortedData().map(d=>[d.name,d.elderlyPct,d.nursesPer1k,d.ltcWorkersPer100,d.ltcGdpPct,d.fund,d.asOf||"2025"])];
-      const blob = new Blob(["\uFEFF" + rows.map(r=>r.map(v=>`"${v}"`).join(",")).join("\n")], { type:"text/csv;charset=utf-8;" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "silver-care-stats.csv"; a.click();
+    async function reloadSDK() {
+      const meta = await sdk.load(true);
+      document.getElementById("sdkMeta").textContent = `SDK v${meta.version}・來源：${meta.mode}・基準日：${meta.lastUpdated}`;
+      fillSelects();
+      renderCompare();
+      renderAll();
     }
-    function copySummary() {
-      const txt = document.getElementById("compareSummary").innerText + "（來源：跨國長照與護理統計觀察站）";
-      navigator.clipboard?.writeText(txt).then(() => alert("已複製重點摘要，可直接貼到 LINE 分享！"));
-    }
-    function renderAll() { renderTable(); renderChart(); }
-    window.addEventListener("DOMContentLoaded", () => {
-      if (localStorage.getItem("silver_font") === "1") document.documentElement.classList.add("large-text");
+    window.addEventListener("DOMContentLoaded", async () => {
+      if (localStorage.getItem("silver_font") === "1") {
+        document.documentElement.classList.add("large-text");
+        document.getElementById("btnFont").textContent = "🔍 放大字體：開";
+      }
       if (localStorage.getItem("silver_contrast") === "1") document.body.classList.add("high-contrast");
-      syncPrefsUI();
-      loadLatestData(false);
+      await reloadSDK();
     });
   </script>
 </body>
