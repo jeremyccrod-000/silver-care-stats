@@ -35,6 +35,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button id="btnFont" class="btn" style="background:#fbbf24;color:#0f172a;" onclick="toggleFont()">🔍 放大字體：關</button>
         <button class="btn" style="background:#0f766e;color:#fff;border:1px solid #5eead4;" onclick="toggleContrast()">🌓 高對比護眼</button>
+        <button class="btn" style="background:#e0f2fe;color:#0369a1;" onclick="manualSync()">🔄 同步資料</button>
         <button class="btn" style="background:#f8fafc;color:#0f172a;" onclick="copySummary()">📋 複製摘要</button>
       </div>
     </div>
@@ -44,17 +45,17 @@
     <section class="grid-4">
       <div class="card-box">
         <div class="sub-text" style="font-size:.875rem;color:#475569;">🇹🇼 台灣 65 歲以上佔比</div>
-        <div style="font-size:2rem;font-weight:800;color:#0f766e;margin:6px 0;">20.8%</div>
+        <div id="kpiTwElderly" style="font-size:2rem;font-weight:800;color:#0f766e;margin:6px 0;">20.8%</div>
         <div class="sub-text" style="font-size:.8rem;color:#475569;">已進入超高齡社會，日照與居家服務需求持續攀升。</div>
       </div>
       <div class="card-box">
         <div class="sub-text" style="font-size:.875rem;color:#475569;">🇯🇵 日本 65 歲以上佔比</div>
-        <div style="font-size:2rem;font-weight:800;color:#e11d48;margin:6px 0;">29.3%</div>
+        <div id="kpiJpElderly" style="font-size:2rem;font-weight:800;color:#e11d48;margin:6px 0;">29.3%</div>
         <div class="sub-text" style="font-size:.8rem;color:#475569;">介護保險制度成熟，輔具與智慧照護導入早。</div>
       </div>
       <div class="card-box">
         <div class="sub-text" style="font-size:.875rem;color:#475569;">👩‍⚕️ 台灣每千人口護理師</div>
-        <div style="font-size:2rem;font-weight:800;color:#0369a1;margin:6px 0;">8.3 人</div>
+        <div id="kpiTwNurse" style="font-size:2rem;font-weight:800;color:#0369a1;margin:6px 0;">8.3 人</div>
         <div class="sub-text" style="font-size:.8rem;color:#475569;">對標 OECD 執業口徑，臨床護理人力留任為核心。</div>
       </div>
       <div class="card-box">
@@ -90,6 +91,9 @@
           </select>
         </div>
       </div>
+      <div id="chartFallback" style="display:none;padding:12px;border-radius:10px;background:#fee2e2;color:#991b1b;margin-bottom:12px;">
+        目前無法載入外部圖表元件，下方跨國統計總表與雙國對照仍可正常操作。
+      </div>
       <div style="position:relative;height:340px;"><canvas id="mainChart"></canvas></div>
     </section>
 
@@ -114,7 +118,7 @@
           <tbody id="tableBody"></tbody>
         </table>
       </div>
-      <p class="sub-text" style="margin:12px 0 0;font-size:.85rem;color:#475569;">
+      <p id="sourceNoteText" class="sub-text" style="margin:12px 0 0;font-size:.85rem;color:#475569;">
         ⚠️ 指標口徑提醒：各國在「執業 vs. 領證」及「醫療／社福歸屬」定義不同，跨國比較時宜搭配制度脈絡判讀；資料參考 OECD Health Statistics、WHO GHO 與台灣衛福部統計處公開年度彙整。
       </p>
     </section>
@@ -123,7 +127,7 @@
   <footer style="background:#0f172a;color:#cbd5e1;padding:24px 16px;font-size:.85rem;">
     <div class="container-wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;">
       <div><strong>手機當 App 用：</strong>iPhone Safari 點「分享 → 加入主畫面」；Android Chrome 點「⋮ → 加到主畫面」。</div>
-      <div>銀髮產業 RWD 響應式網頁平台</div>
+      <div>銀髮產業 RWD 響應式網頁平台・每月由 GitHub Actions 同步 data.json</div>
     </div>
   </footer>
 
@@ -144,10 +148,24 @@
       const opts = DATA.map((d) => `<option value="${d.code}">${d.name}</option>`).join("");
       const a = document.getElementById("countryA");
       const b = document.getElementById("countryB");
+      const prevA = a.value || "TW";
+      const prevB = b.value || "JP";
       a.innerHTML = opts;
       b.innerHTML = opts;
-      a.value = "TW";
-      b.value = "JP";
+      a.value = DATA.some((d) => d.code === prevA) ? prevA : "TW";
+      b.value = DATA.some((d) => d.code === prevB) ? prevB : "JP";
+    }
+
+    function updateKPIs() {
+      const tw = DATA.find((d) => d.code === "TW");
+      const jp = DATA.find((d) => d.code === "JP");
+      if (tw) {
+        document.getElementById("kpiTwElderly").textContent = `${tw.elderlyPct}%`;
+        document.getElementById("kpiTwNurse").textContent = `${tw.nursesPer1k} 人`;
+      }
+      if (jp) {
+        document.getElementById("kpiJpElderly").textContent = `${jp.elderlyPct}%`;
+      }
     }
 
     function toggleFont() {
@@ -197,7 +215,7 @@
         <div style="border:2px solid ${idx === 0 ? "#0f766e" : "#d97706"};border-radius:12px;padding:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span style="font-size:1.15rem;font-weight:800;">${d.name}</span>
-            <span style="font-size:.75rem;padding:2px 8px;border-radius:999px;background:#e2e8f0;color:#334155;">${d.asOf}</span>
+            <span style="font-size:.75rem;padding:2px 8px;border-radius:999px;background:#e2e8f0;color:#334155;">${d.asOf || "2025"}</span>
           </div>
           <div>👴 65+ 人口佔比：<strong>${d.elderlyPct}%</strong></div>
           <div>👩‍⚕️ 每千人護理師：<strong>${d.nursesPer1k} 人</strong></div>
@@ -210,7 +228,7 @@
 
     function sortedData() {
       const key = document.getElementById("sortBy").value;
-      return [...DATA].sort((x, y) => y[key] - x[key]);
+      return [...DATA].sort((x, y) => Number(y[key] ?? 0) - Number(x[key] ?? 0));
     }
 
     function renderTable() {
@@ -222,13 +240,16 @@
           <td>${d.ltcWorkersPer100}</td>
           <td>${d.ltcGdpPct}%</td>
           <td>${d.fund}</td>
-          <td>${d.asOf}</td>
+          <td>${d.asOf || "2025"}</td>
         </tr>
       `).join("");
     }
 
     function renderChart() {
-      if (typeof Chart === "undefined") return;
+      if (typeof Chart === "undefined") {
+        document.getElementById("chartFallback").style.display = "block";
+        return;
+      }
       const list = sortedData();
       if (chart) chart.destroy();
       const datasets = mode === "nursing"
@@ -247,7 +268,7 @@
     function exportCSV() {
       const rows = [
         ["國家", "65+佔比(%)", "護理師/千人", "照服員/百長者", "長照佔GDP(%)", "財源制度", "統計基準"],
-        ...sortedData().map((d) => [d.name, d.elderlyPct, d.nursesPer1k, d.ltcWorkersPer100, d.ltcGdpPct, d.fund, d.asOf])
+        ...sortedData().map((d) => [d.name, d.elderlyPct, d.nursesPer1k, d.ltcWorkersPer100, d.ltcGdpPct, d.fund, d.asOf || "2025"])
       ];
       const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
       const a = document.createElement("a");
@@ -262,27 +283,42 @@
     }
 
     function renderAll() {
+      updateKPIs();
       renderTable();
       renderChart();
     }
 
-    async function loadStatsWithFallback() {
+    async function loadStatsWithFallback(forceFresh = true) {
       const statusEl = document.getElementById("syncStatus");
+      const noteEl = document.getElementById("sourceNoteText");
+      const url = forceFresh ? `./data.json?t=${Date.now()}` : "./data.json";
       try {
-        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
         if (Array.isArray(json.countries) && json.countries.length > 0) {
           DATA.splice(0, DATA.length, ...json.countries);
-          if (statusEl && json.lastUpdated) {
-            statusEl.textContent = `銀髮產業 RWD 響應式平台・資料基準：${json.lastUpdated}（已同步 data.json）`;
+          if (statusEl) {
+            statusEl.textContent = `銀髮產業 RWD 響應式平台・資料基準：${json.lastUpdated || "已同步"}（已同步 data.json）`;
           }
+          if (noteEl && json.sourceNote) {
+            noteEl.textContent = `⚠️ 指標口徑提醒：各國在「執業 vs. 領證」及「醫療／社福歸屬」定義不同，跨國比較時宜搭配制度脈絡判讀；資料參考 ${json.sourceNote}。`;
+          }
+          return true;
         }
       } catch (_err) {
         if (statusEl) {
-          statusEl.textContent = "銀髮產業 RWD 響應式平台・資料基準：2025–2026 年度彙整";
+          statusEl.textContent = "銀髮產業 RWD 響應式平台・資料基準：2025–2026 年度彙整（內建備援）";
         }
       }
+      return false;
+    }
+
+    async function manualSync() {
+      await loadStatsWithFallback(true);
+      initSelects();
+      updateCompare();
+      renderAll();
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
@@ -293,7 +329,7 @@
       if (localStorage.getItem("silver_contrast") === "1") {
         document.body.classList.add("high-contrast");
       }
-      await loadStatsWithFallback();
+      await loadStatsWithFallback(true);
       initSelects();
       updateCompare();
       renderAll();
