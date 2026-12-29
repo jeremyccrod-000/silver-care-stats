@@ -160,7 +160,7 @@
 
     async function loadData() {
       try {
-        if (!SHEET_CSV_URL || SHEET_CSV_URL.includes('貼上你的_GOOGLE_SHEETS_CSV_網址')) {
+        if (!SHEET_CSV_URL || SHEET_CSV_URL.includes('https://docs.google.com/spreadsheets/d/e/2PACX-1vT3uzKU5Wwuw9qoGkwXWezbk9uqY45qYe8_QUkRO21mzVDfiLbRWqNjThl0vbnz4P9_mMIpneIxVgF5/pub?gid=280755260&single=true&output=csv')) {
           throw new Error('尚未填入 CSV 網址');
         }
         const res = await fetch(SHEET_CSV_URL, { cache: 'no-store' });
