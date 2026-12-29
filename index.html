@@ -1,169 +1,390 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>銀髮產業 SDK ＋ RWD 展示平台</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="./silver-care-sdk.js"></script>
-  <style>
-    :root { --base-font-size: 16px; }
-    html { font-size: var(--base-font-size); scroll-behavior: smooth; }
-    html.large-text { --base-font-size: 20px; }
-    body { margin: 0; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .btn { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
-    .table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-    th { background: #115e59; color: #fff; }
-    pre { margin: 0; padding: 14px; border-radius: 12px; background: #0f172a; color: #e2e8f0; overflow-x: auto; font-size: .85rem; }
-    body.high-contrast { background: #0f172a !important; color: #f8fafc !important; }
-    body.high-contrast .card { background: #1e293b !important; border-color: #38bdf8 !important; color: #f8fafc !important; }
-    body.high-contrast select { background: #0f172a !important; color: #f8fafc !important; border-color: #38bdf8 !important; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>國內外智慧醫療與長照輔具展覽公告網</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <header style="position:sticky;top:0;z-index:50;background:#115e59;color:#fff;">
-    <div class="wrap" style="padding-top:12px;padding-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-      <div>
-        <h1 style="margin:0;font-size:1.25rem;font-weight:800;">🧩 SilverCare SDK ＋ RWD 統計平台</h1>
-        <div id="sdkMeta" style="font-size:.8rem;color:#ccfbf1;">初始化 SDK 中...</div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button id="btnFont" class="btn" style="background:#fbbf24;color:#0f172a;" onclick="toggleFont()">🔍 放大字體：關</button>
-        <button class="btn" style="background:#0f766e;color:#fff;border:1px solid #5eead4;" onclick="toggleContrast()">🌓 高對比</button>
-        <button class="btn" style="background:#e0f2fe;color:#0369a1;" onclick="reloadSDK()">🔄 同步資料</button>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <header class="bg-teal-700 text-white py-8 px-4 shadow-md">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold">國內外健康照護與醫療展覽公告平台</h1>
+          <p class="text-teal-100 mt-1 text-sm md:text-base">專注彙整：輔具、長照、遠距醫療、智慧醫療（每日自動抓取並清除過期資訊）</p>
+        </div>
+        <div class="bg-teal-800/80 border border-teal-500/40 rounded-lg px-4 py-2 text-xs md:text-sm">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+          系統自動同步時間：<strong id="last-updated">讀取中...</strong>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="wrap" style="padding-top:24px;padding-bottom:32px;display:flex;flex-direction:column;gap:24px;">
-    <section class="card">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-        <h2 style="margin:0;font-size:1.15rem;font-weight:800;">⚖️ 雙國比對（呼叫 SDK.compare）</h2>
-        <button class="btn" style="background:#e2e8f0;color:#0f172a;" onclick="randomPair()">🎲 隨機配對</button>
-      </div>
-      <div class="grid-2" style="margin-bottom:12px;">
-        <select id="countryA" onchange="renderCompare()" style="padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;"></select>
-        <select id="countryB" onchange="renderCompare()" style="padding:12px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;"></select>
-      </div>
-      <div id="compareSummary" style="padding:12px;border-radius:12px;background:#fef3c7;color:#0f172a;margin-bottom:12px;"></div>
-      <div id="compareCards" class="grid-2"></div>
-    </section>
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-6 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">關鍵字搜尋</label>
+          <input type="text" id="search-input" placeholder="輸入展覽名稱、關鍵字..."
+                 class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </div>
 
-    <section class="card">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-        <h2 style="margin:0;font-size:1.15rem;font-weight:800;">📊 圖表與總表（呼叫 SDK.listCountries / toCSV）</h2>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <select id="sortBy" onchange="renderAll()" style="padding:8px 12px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;">
-            <option value="elderlyPct">高齡佔比高→低</option>
-            <option value="nursesPer1k">護理師數高→低</option>
-            <option value="ltcWorkersPer100">照服員比高→低</option>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">舉辦地區</label>
+          <div class="flex gap-2" id="region-filters">
+            <button type="button" data-region="全部" class="region-btn active px-3 py-2 rounded-lg text-sm font-medium bg-teal-600 text-white">全部</button>
+            <button type="button" data-region="國內" class="region-btn px-3 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">國內（台灣）</button>
+            <button type="button" data-region="國外" class="region-btn px-3 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">國外（國際）</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">專業領域分類</label>
+          <select id="category-select" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="全部">全部領域</option>
+            <option value="輔具">輔具 (Assistive Tech)</option>
+            <option value="長照">長照 (Long-Term Care)</option>
+            <option value="遠距醫療">遠距醫療 (Telemedicine)</option>
+            <option value="智慧醫療">智慧醫療 (Smart Healthcare)</option>
           </select>
-          <button class="btn" style="background:#059669;color:#fff;" onclick="downloadCSV()">📥 匯出 CSV</button>
         </div>
       </div>
-      <div style="position:relative;height:320px;margin-bottom:16px;"><canvas id="chartCanvas"></canvas></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>國家</th><th>65+ 佔比</th><th>護理師/千人</th><th>照服員/百長者</th><th>長照佔 GDP</th><th>財源制度</th></tr></thead>
-          <tbody id="tableBody"></tbody>
-        </table>
+
+      <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+        <span class="text-xs text-slate-500 mr-1">快速篩選：</span>
+        <button type="button" data-cat="全部" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-white">全部</button>
+        <button type="button" data-cat="輔具" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100"># 輔具</button>
+        <button type="button" data-cat="長照" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100"># 長照</button>
+        <button type="button" data-cat="遠距醫療" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700 hover:bg-purple-100"># 遠距醫療</button>
+        <button type="button" data-cat="智慧醫療" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100"># 智慧醫療</button>
+
+        <div class="ml-auto flex items-center gap-3">
+          <span class="text-xs text-slate-500">共 <strong id="result-count" class="text-teal-700">0</strong> 筆</span>
+          <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100">
+            <button type="button" id="view-cards-btn" class="px-3 py-1 rounded-md text-xs font-semibold bg-white text-teal-700 shadow-sm">卡片列表</button>
+            <button type="button" id="view-cal-btn" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900">行事曆檢視</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="card">
-      <h2 style="margin:0 0 8px;font-size:1.15rem;font-weight:800;">🛠️ 外部系統整合範例（SDK 呼叫輸出）</h2>
-      <pre id="sdkOutput"></pre>
+    <section id="calendar-section" class="hidden mb-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <button type="button" id="prev-month" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium">← 上個月</button>
+          <h2 id="cal-month-title" class="text-lg font-bold text-slate-800"></h2>
+          <button type="button" id="next-month" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium">下個月 →</button>
+        </div>
+        <div class="grid grid-cols-7 text-center text-xs font-semibold text-slate-500 pb-2 border-b border-slate-100">
+          <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+        </div>
+        <div id="cal-grid" class="grid grid-cols-7 gap-1 mt-2"></div>
+        <p class="text-xs text-slate-400 mt-3">* 點擊有展覽標示的日期，即可在右側查看該日展覽時間與詳情。</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col">
+        <h3 class="font-bold text-slate-800 text-base pb-3 border-b border-slate-100">
+          選定日期展覽明細：<span id="selected-date-label" class="text-teal-700">請點選左側日期</span>
+        </h3>
+        <div id="selected-day-events" class="mt-3 space-y-3 flex-1 overflow-y-auto max-h-[420px]">
+          <p class="text-xs text-slate-400 py-8 text-center">點選月曆上的日期，即可顯示當天的展覽時間、領域標籤與「加入 Google 行事曆」按鈕。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="expo-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="col-span-full text-center py-12 text-slate-400">正在從雲端資料庫載入最新展覽資訊...</div>
     </section>
   </main>
 
   <script>
-    const sdk = new SilverCareSDK({ dataUrl: "./data.json" });
-    let chartInstance = null;
+    // 替換成你的 Google Sheets「發布到網路 (.csv)」網址
+    const SHEET_CSV_URL = '貼上你的_GOOGLE_SHEETS_CSV_網址';
 
-    function toggleFont() {
-      const on = !document.documentElement.classList.contains("large-text");
-      document.documentElement.classList.toggle("large-text", on);
-      localStorage.setItem("silver_font", on ? "1" : "0");
-      document.getElementById("btnFont").textContent = on ? "🔍 放大字體：開" : "🔍 放大字體：關";
+    let allData = [];
+    let filteredData = [];
+    let currentRegion = '全部';
+    let currentCategory = '全部';
+    let selectedDateStr = '';
+    let calDate = new Date();
+
+    const badgeColors = {
+      '輔具': 'bg-blue-100 text-blue-800',
+      '長照': 'bg-amber-100 text-amber-800',
+      '遠距醫療': 'bg-purple-100 text-purple-800',
+      '智慧醫療': 'bg-emerald-100 text-emerald-800'
+    };
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], next = text[i + 1];
+        if (c === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+        else if (c === '"') { inQuotes = !inQuotes; }
+        else if (c === ',' && !inQuotes) { row.push(cell.trim()); cell = ''; }
+        else if ((c === '\n' || c === '\r') && !inQuotes) {
+          if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+          row = []; cell = '';
+          if (c === '\r' && next === '\n') i++;
+        } else { cell += c; }
+      }
+      if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+      return rows;
     }
-    function toggleContrast() {
-      const on = !document.body.classList.contains("high-contrast");
-      document.body.classList.toggle("high-contrast", on);
-      localStorage.setItem("silver_contrast", on ? "1" : "0");
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-    function fillSelects() {
-      const opts = sdk.listCountries("elderlyPct", true).map((d) => `<option value="${d.code}">${d.name}</option>`).join("");
-      const a = document.getElementById("countryA"), b = document.getElementById("countryB");
-      const prevA = a.value || "TW", prevB = b.value || "JP";
-      a.innerHTML = opts; b.innerHTML = opts;
-      a.value = prevA; b.value = prevB;
+
+    function safeUrl(url) {
+      const trimmed = String(url || '').trim();
+      return /^https?:\/\//i.test(trimmed) ? trimmed : '#';
     }
-    function randomPair() {
-      const list = sdk.listCountries("elderlyPct", true);
-      const i = Math.floor(Math.random() * list.length);
-      const j = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
-      document.getElementById("countryA").value = list[i].code;
-      document.getElementById("countryB").value = list[j].code;
-      renderCompare();
+
+    function buildGoogleCalUrl(item) {
+      const cleanDate = item.date.replace(/-/g, '');
+      if (!/^\d{8}$/.test(cleanDate)) return '#';
+      const y = Number(cleanDate.slice(0, 4));
+      const m = Number(cleanDate.slice(4, 6)) - 1;
+      const d = Number(cleanDate.slice(6, 8));
+      const nextDay = new Date(y, m, d + 1);
+      const endStr = `${nextDay.getFullYear()}${String(nextDay.getMonth() + 1).padStart(2, '0')}${String(nextDay.getDate()).padStart(2, '0')}`;
+      const details = `領域分類：${item.category}（${item.region}）\n資訊來源：${item.source}\n展覽連結：${item.url}`;
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(item.title)}&dates=${cleanDate}/${endStr}&details=${encodeURIComponent(details)}`;
     }
-    function renderCompare() {
-      const res = sdk.compare(document.getElementById("countryA").value, document.getElementById("countryB").value);
-      if (!res) return;
-      document.getElementById("compareSummary").innerHTML = `<strong>白話結論：</strong>${res.summary}`;
-      document.getElementById("compareCards").innerHTML = [res.a, res.b].map((d, idx) => `
-        <div style="border:2px solid ${idx===0?'#0f766e':'#d97706'};border-radius:12px;padding:14px;">
-          <div style="font-size:1.1rem;font-weight:800;margin-bottom:6px;">${d.name}（${d.asOf || "2025"}）</div>
-          <div>65+ 佔比：<strong>${d.elderlyPct}%</strong>｜護理師/千人：<strong>${d.nursesPer1k}</strong></div>
-          <div style="margin-top:6px;font-size:.9rem;color:#475569;">${d.note}</div>
-        </div>
-      `).join("");
-      document.getElementById("sdkOutput").textContent = JSON.stringify({ meta: sdk.getMeta(), comparisonSummary: res.summary }, null, 2);
+
+    async function loadData() {
+      try {
+        if (!SHEET_CSV_URL || SHEET_CSV_URL.includes('貼上你的_GOOGLE_SHEETS_CSV_網址')) {
+          throw new Error('尚未填入 CSV 網址');
+        }
+        const res = await fetch(SHEET_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        if (rows.length <= 1) return;
+
+        allData = rows.slice(1)
+          .filter(r => r.some(cell => cell !== ''))
+          .map(r => ({
+            title: r[0] || '',
+            category: r[1] || '智慧醫療',
+            region: r[2] || '國內',
+            date: r[3] || '',
+            source: r[4] || '',
+            url: r[5] || '#',
+            updatedAt: r[6] || ''
+          }))
+          .reverse();
+
+        const latestUpdated = allData.find(d => d.updatedAt)?.updatedAt;
+        if (latestUpdated) {
+          document.getElementById('last-updated').textContent = latestUpdated;
+        }
+        applyFilters();
+      } catch (err) {
+        document.getElementById('expo-list').innerHTML =
+          '<div class="col-span-full bg-red-50 text-red-700 p-4 rounded-lg text-sm">資料載入失敗，請確認 Google Sheets CSV 網址已正確貼入並設定為公開發布。</div>';
+      }
     }
-    function renderAll() {
-      const key = document.getElementById("sortBy").value;
-      const rows = sdk.listCountries(key, true);
-      document.getElementById("tableBody").innerHTML = rows.map((d) => `
-        <tr><td><strong>${d.name}</strong></td><td>${d.elderlyPct}%</td><td>${d.nursesPer1k}</td><td>${d.ltcWorkersPer100}</td><td>${d.ltcGdpPct}%</td><td>${d.fund}</td></tr>
-      `).join("");
-      if (typeof Chart !== "undefined") {
-        if (chartInstance) chartInstance.destroy();
-        chartInstance = new Chart(document.getElementById("chartCanvas"), {
-          type: "bar",
-          data: {
-            labels: rows.map((d) => d.name),
-            datasets: [{ label: "每千人口執業護理師", data: rows.map((d) => d.nursesPer1k), backgroundColor: "#0f766e", borderRadius: 6 }]
-          },
-          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+
+    function applyFilters() {
+      const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+      filteredData = allData.filter(item => {
+        const matchRegion = currentRegion === '全部' || item.region === currentRegion;
+        const matchCat = currentCategory === '全部' || item.category === currentCategory;
+        const matchKey = !keyword ||
+          item.title.toLowerCase().includes(keyword) ||
+          item.source.toLowerCase().includes(keyword);
+        return matchRegion && matchCat && matchKey;
+      });
+
+      document.getElementById('result-count').textContent = filteredData.length;
+      renderCards();
+      renderCalendar();
+    }
+
+    function renderCards() {
+      const container = document.getElementById('expo-list');
+      if (filteredData.length === 0) {
+        container.innerHTML =
+          '<div class="col-span-full text-center py-12 text-slate-400 bg-white rounded-xl border border-slate-200">找不到符合篩選條件的展覽資訊</div>';
+        return;
+      }
+
+      container.innerHTML = filteredData.map(item => {
+        const badgeClass = badgeColors[item.category] || 'bg-slate-100 text-slate-700';
+        const regionClass = item.region === '國內'
+          ? 'bg-teal-50 text-teal-700 border border-teal-200'
+          : 'bg-indigo-50 text-indigo-700 border border-indigo-200';
+        const gcalUrl = buildGoogleCalUrl(item);
+
+        return `
+          <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">${escapeHTML(item.category)}</span>
+                <span class="text-xs font-medium px-2 py-0.5 rounded ${regionClass}">${escapeHTML(item.region)}</span>
+              </div>
+              <h2 class="font-bold text-slate-800 text-base leading-snug mb-2 line-clamp-3">${escapeHTML(item.title)}</h2>
+            </div>
+            <div class="pt-3 mt-3 border-t border-slate-100 text-xs text-slate-500 space-y-2">
+              <div class="flex justify-between gap-2">
+                <span>展覽/發布日：<strong>${escapeHTML(item.date)}</strong></span>
+                <span class="truncate">來源：${escapeHTML(item.source)}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <a href="${escapeHTML(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer"
+                   class="text-center bg-slate-800 hover:bg-teal-700 text-white font-medium py-2 rounded-lg transition">
+                  展覽詳情 ↗
+                </a>
+                <a href="${escapeHTML(gcalUrl)}" target="_blank" rel="noopener noreferrer"
+                   class="text-center bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-medium py-2 rounded-lg transition">
+                  + Google 行事曆
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderCalendar() {
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      document.getElementById('cal-month-title').textContent = `${year} 年 ${month + 1} 月`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const eventsByDate = {};
+      filteredData.forEach(item => {
+        if (!eventsByDate[item.date]) eventsByDate[item.date] = [];
+        eventsByDate[item.date].push(item);
+      });
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDay; i++) {
+        cellsHtml += `<div class="h-20 bg-slate-50/60 rounded-lg"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayEvents = eventsByDate[dateStr] || [];
+        const isSelected = selectedDateStr === dateStr;
+        const hasEvents = dayEvents.length > 0;
+
+        cellsHtml += `
+          <button type="button" data-date="${dateStr}"
+            class="cal-day-btn h-20 p-1.5 rounded-lg border text-left flex flex-col justify-between transition
+            ${isSelected ? 'border-teal-600 bg-teal-50 ring-2 ring-teal-500/30' : 'border-slate-200 hover:border-teal-400 bg-white'}">
+            <span class="text-xs font-bold ${hasEvents ? 'text-teal-700' : 'text-slate-600'}">${day}</span>
+            ${hasEvents ? `
+              <div class="space-y-0.5 w-full">
+                <span class="block text-[11px] font-semibold px-1.5 py-0.5 rounded bg-teal-600 text-white truncate">
+                  ${dayEvents.length} 場展覽
+                </span>
+              </div>
+            ` : ''}
+          </button>
+        `;
+      }
+
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = cellsHtml;
+
+      grid.querySelectorAll('.cal-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedDateStr = btn.dataset.date;
+          renderCalendar();
+          renderDayDetails(selectedDateStr, eventsByDate[selectedDateStr] || []);
         });
+      });
+
+      if (selectedDateStr) {
+        renderDayDetails(selectedDateStr, eventsByDate[selectedDateStr] || []);
       }
     }
-    function downloadCSV() {
-      const csv = sdk.toCSV(document.getElementById("sortBy").value);
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "silver-care-sdk-export.csv";
-      a.click();
-    }
-    async function reloadSDK() {
-      const meta = await sdk.load(true);
-      document.getElementById("sdkMeta").textContent = `SDK v${meta.version}・來源：${meta.mode}・基準日：${meta.lastUpdated}`;
-      fillSelects();
-      renderCompare();
-      renderAll();
-    }
-    window.addEventListener("DOMContentLoaded", async () => {
-      if (localStorage.getItem("silver_font") === "1") {
-        document.documentElement.classList.add("large-text");
-        document.getElementById("btnFont").textContent = "🔍 放大字體：開";
+
+    function renderDayDetails(dateStr, events) {
+      document.getElementById('selected-date-label').textContent = dateStr;
+      const box = document.getElementById('selected-day-events');
+      if (events.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">${dateStr} 目前無符合篩選條件的展覽。</p>`;
+        return;
       }
-      if (localStorage.getItem("silver_contrast") === "1") document.body.classList.add("high-contrast");
-      await reloadSDK();
+
+      box.innerHTML = events.map(item => `
+        <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeColors[item.category] || 'bg-slate-200'}">${escapeHTML(item.category)}</span>
+            <span class="text-[11px] text-slate-500">${escapeHTML(item.region)} ｜ ${escapeHTML(item.date)}</span>
+          </div>
+          <p class="text-xs font-bold text-slate-800 leading-snug">${escapeHTML(item.title)}</p>
+          <div class="flex gap-2 pt-1">
+            <a href="${escapeHTML(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer"
+               class="flex-1 text-center text-[11px] bg-slate-800 text-white py-1.5 rounded hover:bg-teal-700">查看詳情 ↗</a>
+            <a href="${escapeHTML(buildGoogleCalUrl(item))}" target="_blank" rel="noopener noreferrer"
+               class="flex-1 text-center text-[11px] bg-white border border-teal-300 text-teal-800 py-1.5 rounded hover:bg-teal-50">+ 加入行事曆</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('view-cards-btn').addEventListener('click', () => {
+      document.getElementById('expo-list').classList.remove('hidden');
+      document.getElementById('calendar-section').classList.add('hidden');
+      document.getElementById('view-cards-btn').className = 'px-3 py-1 rounded-md text-xs font-semibold bg-white text-teal-700 shadow-sm';
+      document.getElementById('view-cal-btn').className = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900';
     });
+
+    document.getElementById('view-cal-btn').addEventListener('click', () => {
+      document.getElementById('expo-list').classList.add('hidden');
+      document.getElementById('calendar-section').classList.remove('hidden');
+      document.getElementById('view-cal-btn').className = 'px-3 py-1 rounded-md text-xs font-semibold bg-white text-teal-700 shadow-sm';
+      document.getElementById('view-cards-btn').className = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900';
+      renderCalendar();
+    });
+
+    document.getElementById('prev-month').addEventListener('click', () => {
+      calDate = new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1);
+      renderCalendar();
+    });
+
+    document.getElementById('next-month').addEventListener('click', () => {
+      calDate = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    document.getElementById('search-input').addEventListener('input', applyFilters);
+    document.getElementById('category-select').addEventListener('change', (e) => {
+      currentCategory = e.target.value;
+      applyFilters();
+    });
+    document.querySelectorAll('.region-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.region-btn').forEach(b => {
+          b.className = 'region-btn px-3 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200';
+        });
+        btn.className = 'region-btn active px-3 py-2 rounded-lg text-sm font-medium bg-teal-600 text-white';
+        currentRegion = btn.dataset.region;
+        applyFilters();
+      });
+    });
+    document.querySelectorAll('.cat-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        currentCategory = pill.dataset.cat;
+        document.getElementById('category-select').value = currentCategory;
+        applyFilters();
+      });
+    });
+
+    loadData();
   </script>
 </body>
 </html>
